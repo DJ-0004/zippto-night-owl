@@ -1,0 +1,8 @@
+step,rows_before,rows_affected,rows_after
+1 load raw orders,340249,0,340249
+2 standardise city,340249,102359,340249
+3 convert UTC to IST,340249,102224,340249
+4 remove duplicate rows,340249,3702,336547
+5 remove test orders,336547,900,335647
+6a separate refund rows,335647,10005,325642
+6b exclude cancelled orders,325642,8661,316981
