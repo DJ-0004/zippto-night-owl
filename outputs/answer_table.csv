@@ -1,0 +1,13 @@
+question,answer,query
+q01,[{'delivered_orders': 316981}],select count(*) delivered_orders from o
+q02,"[{'city': 'Bengaluru', 'net_gmv': 32123771.74}, {'city': 'Mumbai', 'net_gmv': 29164027.49}, {'city': 'Gurugram', 'net_gmv': 17017372.66}, {'city': 'Hyderabad', 'net_gmv': 16815852.52}]","select city, round(sum(gmv-refund_amount),2) net_gmv from o where since_launch group by city order by 2 desc"
+q03,[{'night_share_pct': 16.89}],"select round(100*avg(is_night::int),2) night_share_pct from o where since_launch"
+q04,"[{'is_night': False, 'aov': 575.3}, {'is_night': True, 'aov': 475.08}]","select is_night, round(avg(gmv),2) aov from o where since_launch group by 1 order by 1"
+q05,"[{'is_night': False, 'on_time_pct': 66.58}, {'is_night': True, 'on_time_pct': 80.31}]","select is_night, round(100*avg(on_time::int),2) on_time_pct from o where since_launch group by 1 order by 1"
+q06,"[{'is_night': False, 'cm_per_order': 97.17}, {'is_night': True, 'cm_per_order': -21.52}]","select is_night, round(avg(cm),2) cm_per_order from o where since_launch group by 1 order by 1"
+q07,"[{'city': 'Hyderabad', 'night_cm_per_order': -52.14}]","select city, round(avg(cm),2) night_cm_per_order from o where since_launch and is_night group by 1 order by 2 limit 1"
+q08,[{'repeat_pct': 85.72}],"with u as (select customer_id, count(*) n from o where since_launch and is_night group by 1) select round(100*avg((n>=2)::int),2) repeat_pct from u"
+q09,"[{'is_night': False, 'refund_rate_pct': 1.81}, {'is_night': True, 'refund_rate_pct': 2.719}]","select is_night, round(100*sum(refund_amount)/sum(gmv),3) refund_rate_pct from o where since_launch group by 1 order by 1"
+q10,[{'duplicates_removed': 3702}],select rows_affected duplicates_removed from dq where step like '4 %'
+q11,[{'utc_rows': 102224}],select rows_affected utc_rows from dq where step like '3 %'
+q12,"[{'free_delivery': 0.74670584889563, 'control': 0.6501291742416994, 'lift_pct': 14.854997818945147}]","with a as (select experiment_group g, count(*) users from grp group by 1), n as (select experiment_group g, count(*) orders from o where since_launch and is_night group by 1), r as (select g, orders*1.0/users rate from a join n using(g)) select t.rate free_delivery, c.rate control, 100*(t.rate/c.rate-1) lift_pct from r t, r c where t.g='free_delivery' and c.g='control'"

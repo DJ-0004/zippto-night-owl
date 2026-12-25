@@ -1,0 +1,1 @@
+with a as (select experiment_group g, count(*) users from grp group by 1), n as (select experiment_group g, count(*) orders from o where since_launch and is_night group by 1), r as (select g, orders*1.0/users rate from a join n using(g)) select t.rate free_delivery, c.rate control, 100*(t.rate/c.rate-1) lift_pct from r t, r c where t.g='free_delivery' and c.g='control'
